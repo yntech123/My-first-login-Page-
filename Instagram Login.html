@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Instagram Login</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="A login page styled after Instagram's sign-in screen, with a cursive wordmark, username and password fields, a gradient Log in button, and a Facebook login link. Wired to Firebase email/password authentication. Resembles a social media app sign-in form.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><text y=%2213%22 font-size=%2213%22>📷</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fafafa;
+    --card-bg: #ffffff;
+    --card-border: #dbdbdb;
+    --text-primary: #262626;
+    --text-secondary: #8e8e8e;
+    --input-bg: #fafafa;
+    --input-border: #dbdbdb;
+    --divider: #dbdbdb;
+    --accent-from: #4f5bd5;
+    --accent-via: #962fbf;
+    --accent-to: #d62976;
+    --link-blue: #00376b;
+    --error-bg: #fff0f0;
+    --error-text: #ed4956;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #000000;
+      --card-bg: #121212;
+      --card-border: #262626;
+      --text-primary: #f5f5f5;
+      --text-secondary: #a8a8a8;
+      --input-bg: #121212;
+      --input-border: #363636;
+      --divider: #262626;
+      --link-blue: #4db5ff;
+      --error-bg: #2a1414;
+      --error-text: #ff6b6b;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #000000;
+    --card-bg: #121212;
+    --card-border: #262626;
+    --text-primary: #f5f5f5;
+    --text-secondary: #a8a8a8;
+    --input-bg: #121212;
+    --input-border: #363636;
+    --divider: #262626;
+    --link-blue: #4db5ff;
+    --error-bg: #2a1414;
+    --error-text: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    height: 100%;
+    margin: 0;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: env(safe-area-inset-top, 0px);
+    background: var(--bg);
+    z-index: 10;
+  }
+  body {
+    background: var(--bg);
+    font-family: 'Inter', system-ui, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    color: var(--text-primary);
+  }
+  .wrap {
+    width: 100%;
+    max-width: 350px;
+  }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 1px;
+    padding: 44px 40px 24px;
+    margin-bottom: 10px;
+  }
+  .logo {
+    font-family: 'Grand Hotel', cursive;
+    font-size: 42px;
+    text-align: center;
+    margin: 0 0 28px;
+    color: var(--text-primary);
+    font-weight: 400;
+  }
+  form { display: flex; flex-direction: column; gap: 6px; }
+  .field {
+    position: relative;
+  }
+  input {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 3px;
+    padding: 9px 8px 9px 10px;
+    font-size: 12px;
+    color: var(--text-primary);
+    outline: none;
+  }
+  input::placeholder { color: var(--text-secondary); font-size: 12px; }
+  input:focus {
+    border-color: #8e8e8e;
+    outline: 2px solid transparent;
+  }
+  input:focus-visible {
+    outline: 2px solid var(--accent-via);
+    outline-offset: 1px;
+  }
+  .login-btn {
+    margin-top: 8px;
+    background: linear-gradient(90deg, var(--accent-from), var(--accent-via), var(--accent-to));
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 0;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+  .login-btn:disabled { opacity: 0.6; cursor: default; }
+  .login-btn:hover:not(:disabled) { opacity: 0.9; }
+  .login-btn:focus-visible { outline: 2px solid var(--accent-via); outline-offset: 2px; }
+
+  .error {
+    display: none;
+    background: var(--error-bg);
+    color: var(--error-text);
+    font-size: 13px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    text-align: center;
+    margin-top: 10px;
+  }
+  .error.show { display: block; }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 18px 0 14px;
+  }
+  .divider span { color: var(--text-secondary); font-size: 13px; font-weight: 600; }
+  .divider .line { flex: 1; height: 1px; background: var(--divider); }
+
+  .fb-login {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--link-blue);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    margin-bottom: 14px;
+  }
+  .fb-icon {
+    width: 16px; height: 16px;
+    background: #385185;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-family: Georgia, serif;
+  }
+
+  .forgot {
+    text-align: center;
+    font-size: 12px;
+    color: var(--link-blue);
+    text-decoration: none;
+    display: block;
+  }
+
+  .signup-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 1px;
+    padding: 20px 0;
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-primary);
+  }
+  .signup-card a { color: #0095f6; font-weight: 600; text-decoration: none; }
+
+  .status {
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 18px;
+    min-height: 16px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .login-btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1 class="logo">Instagram</h1>
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <input type="text" id="identifier" placeholder="Phone number, username, or email" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <input type="password" id="password" placeholder="Password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="login-btn" id="loginBtn">Log in</button>
+      <div class="error" id="errorBox"></div>
+    </form>
+
+    <div class="divider"><div class="line"></div><span>OR</span><div class="line"></div></div>
+
+    <a href="#" class="fb-login" id="fbLogin"><span class="fb-icon">f</span> Log in with Facebook</a>
+    <a href="#" class="forgot" id="forgotLink">Forgot password?</a>
+  </div>
+
+  <div class="signup-card">
+    Don't have an account? <a href="#" id="signupLink">Sign up</a>
+  </div>
+
+  <div class="status" id="statusLine"></div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app.js";
+  import { getAnalytics, isSupported as analyticsSupported } from "https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-analytics.js";
+  import {
+    getAuth,
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword,
+    sendPasswordResetEmail
+  } from "https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyC75_ifIrFM5erMB9IOINv1151v-Y8hoL4",
+    authDomain: "yn-tech-portfolio.firebaseapp.com",
+    projectId: "yn-tech-portfolio",
+    storageBucket: "yn-tech-portfolio.firebasestorage.app",
+    messagingSenderId: "858932790269",
+    appId: "1:858932790269:web:1eba77e4c6832f82468f94",
+    measurementId: "G-YTMH5LDYN6"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  analyticsSupported().then((ok) => { if (ok) getAnalytics(app); }).catch(() => {});
+
+  const form = document.getElementById('loginForm');
+  const loginBtn = document.getElementById('loginBtn');
+  const errorBox = document.getElementById('errorBox');
+  const statusLine = document.getElementById('statusLine');
+  const forgotLink = document.getElementById('forgotLink');
+  const signupLink = document.getElementById('signupLink');
+  const fbLogin = document.getElementById('fbLogin');
+
+  function showError(message) {
+    errorBox.textContent = message;
+    errorBox.classList.add('show');
+  }
+  function clearError() {
+    errorBox.classList.remove('show');
+    errorBox.textContent = '';
+  }
+  function friendlyError(code) {
+    switch (code) {
+      case 'auth/invalid-email': return "That doesn't look like a valid email address.";
+      case 'auth/user-not-found': return "We couldn't find an account matching this entry.";
+      case 'auth/wrong-password': return "Sorry, your password was incorrect. Please try again.";
+      case 'auth/invalid-credential': return "Sorry, your password was incorrect. Please try again.";
+      case 'auth/too-many-requests': return "Too many attempts. Please wait a moment and try again.";
+      case 'auth/email-already-in-use': return "An account already exists with this email.";
+      case 'auth/weak-password': return "Password should be at least 6 characters.";
+      default: return "Something went wrong. Please try again.";
+    }
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearError();
+    const identifier = document.getElementById('identifier').value.trim();
+    const password = document.getElementById('password').value;
+
+    if (!identifier || !password) {
+      showError('Please fill in both fields.');
+      return;
+    }
+    if (!identifier.includes('@')) {
+      showError('Please sign in with an email address (usernames need a backing lookup this demo doesn\'t have).');
+      return;
+    }
+
+    loginBtn.disabled = true;
+    loginBtn.textContent = 'Logging in...';
+    statusLine.textContent = '';
+
+    try {
+      const cred = await signInWithEmailAndPassword(auth, identifier, password);
+      statusLine.textContent = `Logged in as ${cred.user.email}`;
+    } catch (err) {
+      showError(friendlyError(err.code));
+    } finally {
+      loginBtn.disabled = false;
+      loginBtn.textContent = 'Log in';
+    }
+  });
+
+  forgotLink.addEventListener('click', async (e) => {
+    e.preventDefault();
+    clearError();
+    const identifier = document.getElementById('identifier').value.trim();
+    if (!identifier || !identifier.includes('@')) {
+      showError('Enter your email above first, then tap "Forgot password?"');
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, identifier);
+      statusLine.textContent = `Password reset email sent to ${identifier}.`;
+    } catch (err) {
+      showError(friendlyError(err.code));
+    }
+  });
+
+  signupLink.addEventListener('click', async (e) => {
+    e.preventDefault();
+    clearError();
+    const identifier = document.getElementById('identifier').value.trim();
+    const password = document.getElementById('password').value;
+    if (!identifier || !identifier.includes('@') || !password) {
+      showError('Enter an email and password above, then tap "Sign up".');
+      return;
+    }
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, identifier, password);
+      statusLine.textContent = `Account created for ${cred.user.email}`;
+    } catch (err) {
+      showError(friendlyError(err.code));
+    }
+  });
+
+  fbLogin.addEventListener('click', (e) => {
+    e.preventDefault();
+    showError('Facebook login isn\'t wired up in this demo — only email/password is connected to Firebase.');
+  });
+</script>
+</body>
+</html>
