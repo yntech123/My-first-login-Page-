@@ -24,3 +24,52 @@ import {
   // Initialize Firebase
   const app = initializeApp(firebaseConfig);
   const analytics = getAnalytics(app);
+const auth = getAuth (app);
+
+const email = document.getElementById("email");
+const password = document.getElementById("password");
+const message = document.getElementById("message");
+
+// Signup
+document.getElementById("signupBtn").onclick = async () => {
+  try {
+    await createUserWithEmailAndPassword(
+      auth,
+      email.value,
+      password.value
+    );
+    message.innerText = "Signup Successful!";
+  } catch (error) {
+    message.innerText = error.code;
+  }
+};
+
+// Login
+document.getElementById("loginBtn").onclick = async () => {
+  try {
+    await signInWithEmailAndPassword(
+      auth,
+      email.value,
+      password.value
+    );
+    message.innerText = "Login Successful!";
+  } catch (error) {
+    message.innerText = error.code;
+  }
+};
+
+// Forgot Password
+document.getElementById("forgotBtn").onclick = async () => {
+  try {
+    await sendPasswordResetEmail(auth, email.value);
+    message.innerText = "Password reset email sent!";
+  } catch (error) {
+    message.innerText = error.code;
+  }
+};
+
+// Logout
+document.getElementById("logoutBtn").onclick = async () => {
+  await signOut(auth);
+  message.innerText = "Logout Successful!";
+};
